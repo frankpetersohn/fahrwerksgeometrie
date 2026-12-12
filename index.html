@@ -25,6 +25,50 @@ button{font:inherit;cursor:pointer}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* kompakte Simulatoren */
+#simulator,#federung{padding-block:clamp(14px,2vw,28px)}
+#simulator h1{font-size:clamp(28px,3.2vw,40px)!important;margin-bottom:.2em}
+#simulator .lead,#federung .lead{font-size:15px;margin-bottom:.8em;max-width:90ch}
+#federung h2{font-size:clamp(26px,3vw,36px)}
+.sim{grid-template-columns:minmax(0,270px) minmax(0,1fr)!important;gap:14px!important}
+.ctl{padding:10px 12px!important}
+.sl{margin-bottom:4px!important}
+.sl label{font-size:14px!important}
+.sl small{font-size:12px!important;line-height:1.2}
+input[type=range]{height:24px!important}
+.sl label{line-height:1.25}
+.eff{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+#simulator .wrap>h1{display:inline-block;margin-right:16px}#simulator .lead{display:inline-block}
+.pre button{min-height:34px!important;padding:5px 8px!important;font-size:13px!important}
+.views{gap:8px!important}
+.view{padding:6px 8px 4px!important}
+.view h3{font-size:16px!important}
+.view p{font-size:12.5px!important;line-height:1.35}
+.view svg{max-height:min(30vh,230px);margin-inline:auto}
+.out{gap:8px!important;margin-top:8px!important}
+.box{padding:8px 10px!important}
+.box h3{font-size:16px!important;margin-bottom:4px!important}
+.prof{height:54px!important}
+#wearTxt{font-size:13px!important}
+.eff{gap:3px!important}
+.eff li{font-size:13px!important;padding:4px 8px 4px 24px!important;line-height:1.35}
+.eff li::before{left:8px!important;top:9px!important;width:9px!important;height:9px!important}
+.note{font-size:12px!important;margin-top:6px!important}
+.fed{gap:12px!important}
+#fV{max-height:min(58vh,440px)}
+.seg{margin:0 6px 6px 0!important}
+.seg button{min-height:34px!important;padding:5px 10px!important;font-size:14px!important}
+.fig{margin:6px 0!important;gap:6px!important}
+.fig div{padding:4px 8px!important}
+.fig b{font-size:22px!important}
+.play{min-height:36px!important;padding:5px 12px!important}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.fc svg{max-height:min(18vh,130px)}
+#fTx{font-size:14px!important;margin:.4em 0 0}
+@media(max-height:820px){nav{position:static}}
+@media(max-width:600px){.fc{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 
@@ -89,7 +133,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0}
 <section id="simulator" class="band">
  <div class="wrap">
   <h1>Fahrwerksgeometrie und Achsvermessung</h1>
-  <p class="lead">Stell die Winkel am Vorderrad ein und beobachte, was mit Rad, Lenkung und Reifen passiert. In der Profi-Stufe kommen Seitenunterschiede und die Felgen-Einpresstiefe dazu.</p>
+  <p class="lead">Stell die Winkel am Vorderrad ein und beobachte, was mit Rad, Lenkung und Reifen passiert.</p>
   <div class="sim">
    <div class="ctl">
     <div id="sliders"></div>
@@ -175,7 +219,7 @@ svg text.r{fill:var(--red)}svg text.b{fill:var(--blue)}
     <div class="sl"><label for="fS">Federweg <output id="fSo"></output></label><input type="range" id="fS" min="-90" max="90" step="1" value="0"><small>Links ausfedern (Rad hängt durch), rechts einfedern (Rad drückt nach oben)</small></div>
     <button class="play" id="fP">Federn abspielen</button>
     <div class="fig"><div><span>Sturz</span><b id="fG"></b></div><div><span>Einzelspur</span><b id="fZ"></b></div><div class="pro-only"><span>Spurweitenänderung</span><b id="fW"></b></div></div>
-    <div class="box"><h3>Kennlinien über dem Federweg</h3><svg id="fC1" viewBox="0 0 300 130" role="img" aria-label="Sturz über Federweg"></svg><svg id="fC2" viewBox="0 0 300 130" role="img" aria-label="Spur über Federweg"></svg></div>
+    <div class="box"><h3>Kennlinien über dem Federweg</h3><div class="fc"><svg id="fC1" viewBox="0 0 300 130" role="img" aria-label="Sturz über Federweg"></svg><svg id="fC2" viewBox="0 0 300 130" role="img" aria-label="Spur über Federweg"></svg></div></div>
     <p id="fTx" style="font-size:15.5px"></p>
    </div>
   </div>
@@ -348,9 +392,9 @@ const C=[
  {id:'cam',l:'Sturz',h:'Soll −1°00\' bis 0°00\'',min:-3,max:2,st:0.05,v:-0.5},
  {id:'cas',l:'Nachlaufwinkel',h:'Soll +7°00\' bis +8°00\'',min:0,max:12,st:0.25,v:7.5},
  {id:'kpi',l:'Spreizung',h:'Kontrollwert 12°30\' bis 14°00\'',min:6,max:18,st:0.25,v:13},
- {id:'dcam',l:'Sturzdifferenz rechts − links',h:'Max. 0°30\'',min:-1.5,max:1.5,st:0.05,v:0,pro:1},
- {id:'dcas',l:'Nachlaufdifferenz rechts − links',h:'Max. 0°30\'',min:-2,max:2,st:0.1,v:0,pro:1},
- {id:'det',l:'Änderung Felgen-Einpresstiefe',h:'Negativ = Rad wandert nach außen',min:-30,max:30,st:1,v:0,pro:1,mm:1}
+ {id:'dcam',l:'Sturzdiff. rechts − links',h:'Max. 0°30\'',min:-1.5,max:1.5,st:0.05,v:0,pro:1},
+ {id:'dcas',l:'Nachlaufdiff. rechts − links',h:'Max. 0°30\'',min:-2,max:2,st:0.1,v:0,pro:1},
+ {id:'det',l:'Felgen-ET-Änderung',h:'Negativ = Rad wandert nach außen',min:-30,max:30,st:1,v:0,pro:1,mm:1}
 ];
 const S={};C.forEach(c=>S[c.id]=c.v);
 $('#sliders').innerHTML=C.map(c=>`<div class="sl${c.pro?' pro-only':''}"><label for="s-${c.id}">${c.l}<output id="o-${c.id}"></output></label><input type="range" id="s-${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${c.v}"><small>${c.h}</small></div>`).join('');
