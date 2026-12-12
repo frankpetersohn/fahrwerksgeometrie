@@ -19,3 +19,8 @@ Eine einzelne HTML-Datei ohne Build-Schritt: `index.html` im Browser öffnen ode
 ## Hinweis
 
 Sollwerte, Toleranzen und Messprotokolle sind Beispiel- bzw. Richtwerte für den Unterricht. Für Einstellarbeiten gelten ausschließlich die Herstellerdaten.
+
+## Lizenz
+
+- Unterrichtsinhalte: [CC BY-SA 4.0](LICENSE-CONTENT.md)
+- Programmcode: [MIT](LICENSE)
