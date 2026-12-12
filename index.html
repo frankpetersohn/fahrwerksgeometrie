@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fahrwerksgeometrie und Achsvermessung</title>
+<meta name="claude:search" content="Interaktives Lernarrangement für Kfz-Auszubildende zur Fahrwerksgeometrie: Spur, Sturz, Nachlauf, Spreizung, Lenkrollhalbmesser, Spurdifferenzwinkel und Fahrachswinkel. Mit Schieberegler-Simulator in Drauf-, Vorder- und Seitenansicht, Reifenverschleißbildern, Diagnosefällen, Messprotokoll-Übung und Quiz in Basis- und Profi-Stufe. Eine zweite Simulation zeigt McPherson- und Doppelquerlenkerachse beim Ein- und Ausfedern mit Sturz- und Spurkennlinie. Blaue Werkstatt-Optik mit technischen Zeichnungen, ähnlich einem Achsvermessungsstand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--ink:light-dark(#14181d,#e9edf1);--mut:light-dark(#56606b,#a2acb7);--line:light-dark(#d7dce1,#2c333b);--pan:light-dark(#f1f4f7,#1a1f25);--blue:light-dark(#1f4e8c,#6aa6ee);--hero:light-dark(#1f4e8c,#163a68);--yel:#ffd400;--red:light-dark(#c8321c,#ff7a5e);--ok:light-dark(#18804a,#4fce87);--bad:light-dark(#c8321c,#ff7a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(32px,5vw,48px)}h3{font-size:24px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{max-width:68ch;color:var(--mut);margin:0 0 1.4em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pro-only{display:none}body.pro .pro-only{display:revert}body.pro .basis-only{display:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--yel);color:#14181d;vertical-align:middle}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:12px;padding:8px max(5vw,16px)}
+nav .scroll{display:flex;gap:4px;flex:1}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 10px;border-radius:8px;white-space:nowrap;font-size:15px}
+nav a:hover{background:var(--pan)}
+.lvl{display:flex;border:2px solid var(--blue);border-radius:10px;overflow:hidden;flex:none}
+.lvl button{border:0;background:none;color:var(--blue);font-weight:700;padding:8px 14px;min-height:40px}
+.lvl button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+</style>
+<nav aria-label="Abschnitte">
+ <div class="wrap">
+  <div class="scroll">
+   <a href="#simulator">Simulator</a><a href="#kennwerte">Kennwerte</a><a href="#federung">Ein-/Ausfedern</a><a href="#abhaengigkeiten">Abhängigkeiten</a><a href="#ablauf">Ablauf</a><a href="#reifen">Reifenbilder</a><a href="#diagnose">Diagnose</a><a href="#protokoll">Messprotokoll</a><a href="#quiz">Quiz</a>
+  </div>
+  <div class="lvl" role="group" aria-label="Stufe">
+   <button id="lvB" aria-pressed="true">Basis</button><button id="lvP" aria-pressed="false">Profi</button>
+  </div>
+ </div>
+</nav>
+
+<style>
+#simulator{background:var(--hero);color:#fff}
+#simulator h1{font-size:clamp(36px,6vw,58px);color:#fff}
+#simulator .lead{color:#cfe0f5}
+.sim{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.ctl{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--yel);font-weight:700}
+.sl small{display:block;color:#bcd2ee;font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pre button{background:#fff;color:#14304f;border:0;border-radius:8px;padding:8px 10px;font-weight:600;font-size:14px;min-height:40px}
+.pre button.rs{background:var(--yel);color:#14181d}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.views{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.views{grid-template-columns:minmax(0,1fr)}}
+.view{background:#10294a;border-radius:14px;padding:10px 10px 6px}
+.view h3{font-size:20px;color:#fff;margin:0 0 2px}
+.view svg{width:100%;height:auto;display:block}
+.view p{margin:0;font-size:14px;color:#bcd2ee}
+.view b{color:var(--yel)}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.out{grid-template-columns:minmax(0,1fr)}}
+.box{background:#10294a;border-radius:14px;padding:12px 14px}
+.box h3{font-size:20px;color:#fff;margin-bottom:6px}
+.prof{display:flex;align-items:flex-end;gap:3px;height:92px;border-bottom:3px solid #5d7698;padding:0 2px;position:relative}
+.prof i{flex:1;background:#2d3a48;border-radius:3px 3px 0 0;position:relative}
+.prof i::after{content:"";position:absolute;inset:0;background:var(--red);opacity:var(--w,0);border-radius:inherit}
+.pl{display:flex;justify-content:space-between;font-size:13px;color:#bcd2ee;margin-top:4px}
+.eff{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.eff li{padding:7px 10px 7px 30px;border-radius:8px;background:rgba(255,255,255,.06);position:relative;font-size:15px}
+.eff li::before{content:"";position:absolute;left:10px;top:13px;width:11px;height:11px;border-radius:50%;background:#4fce87}
+.eff li.w::before{background:var(--yel)}.eff li.b::before{background:#ff7a5e}
+.note{font-size:13px;color:#bcd2ee;margin-top:10px}
+</style>
+<section id="simulator" class="band">
+ <div class="wrap">
+  <h1>Fahrwerksgeometrie und Achsvermessung</h1>
+  <p class="lead">Stell die Winkel am Vorderrad ein und beobachte, was mit Rad, Lenkung und Reifen passiert. In der Profi-Stufe kommen Seitenunterschiede und die Felgen-Einpresstiefe dazu.</p>
+  <div class="sim">
+   <div class="ctl">
+    <div id="sliders"></div>
+    <div class="pre" id="presets"></div>
+   </div>
+   <div>
+    <div class="views">
+     <div class="view"><h3>Draufsicht: Spur</h3><svg id="vTop" viewBox="0 0 300 210" role="img" aria-label="Draufsicht auf die Vorderachse"></svg><p id="tTop"></p></div>
+     <div class="view"><h3>Ansicht von vorn: Sturz und Spreizung</h3><svg id="vFront" viewBox="0 0 300 250" role="img" aria-label="Linkes Vorderrad von vorn"></svg><p id="tFront"></p></div>
+     <div class="view"><h3>Seitenansicht: Nachlauf</h3><svg id="vSide" viewBox="0 0 300 250" role="img" aria-label="Linkes Vorderrad von der Seite"></svg><p id="tSide"></p></div>
+    </div>
+    <div class="out">
+     <div class="box">
+      <h3>Reifenprofil (Querschnitt)</h3>
+      <div class="prof" id="prof"></div>
+      <div class="pl"><span>innen (Fahrzeugmitte)</span><span>außen</span></div>
+      <p id="wearTxt" style="margin:.5em 0 0;font-size:15px"></p>
+     </div>
+     <div class="box">
+      <h3>Wirkung auf Lenkung und Fahrverhalten</h3>
+      <ul class="eff" id="eff"></ul>
+     </div>
+    </div>
+    <p class="note">Angedeutet ist eine McPherson-Vorderachse: Die Lenkachse verläuft durch Domlager und Traggelenk am Querlenker. Winkel in Drauf- und Vorderansicht sind zur Verdeutlichung überhöht gezeichnet. Sollbereiche sind Beispielwerte eines Mittelklasse-Pkw; verbindlich sind immer die Herstellerdaten.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column}
+.card svg{width:100%;height:auto;background:var(--pan);border-radius:10px;margin-bottom:10px}
+.card h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card dl{margin:0;display:grid;gap:6px}
+.card dt{font-weight:700;color:var(--blue);font-size:14px}
+.card dd{margin:0 0 4px;font-size:15.5px}
+.card dd.f{background:var(--pan);padding:8px 10px;border-radius:8px}
+svg .wh{fill:var(--ink)}svg .rim{fill:var(--mut)}svg .ref{stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1.5;fill:none}
+svg .ax{stroke:var(--blue);stroke-width:3.5;fill:none;stroke-linecap:round}
+svg .hi{stroke:var(--red);stroke-width:3;fill:none}
+svg .gr{stroke:var(--mut);stroke-width:2}
+svg text{font:600 12px Barlow,Arial,sans-serif}
+.card svg text,.incl svg text,.tire svg text{fill:var(--ink)}
+svg text.r{fill:var(--red)}svg text.b{fill:var(--blue)}
+</style>
+<section id="kennwerte" class="band">
+ <div class="wrap">
+  <h2>Jeder Kennwert hat eine Aufgabe</h2>
+  <p class="lead">Die Winkel sorgen gemeinsam für Geradeauslauf, Rückstellung der Lenkung, Seitenführung und gleichmäßigen Reifenverschleiß. Die Profi-Stufe ergänzt die abgeleiteten Größen und die Kontrollwerte.</p>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<style>
+#federung{background:var(--hero);color:#fff}
+#federung h2{color:#fff}#federung .lead{color:#cfe0f5}
+.fed{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.fed{grid-template-columns:minmax(0,1fr)}}
+.fed svg{width:100%;height:auto;display:block}
+.seg{display:inline-flex;border:2px solid #fff;border-radius:10px;overflow:hidden;margin:0 8px 10px 0}
+.seg button{border:0;background:none;color:#fff;font-weight:700;padding:8px 12px;min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;color:#14304f}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.fig div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
+.fig span{display:block;font-size:13px;color:#bcd2ee}
+.fig b{font-family:"Barlow Condensed",sans-serif;font-size:28px;color:var(--yel);font-variant-numeric:tabular-nums}
+.play{background:var(--yel);color:#14181d;border:0;border-radius:10px;padding:8px 14px;font-weight:700;min-height:44px}
+</style>
+<section id="federung" class="band">
+ <div class="wrap">
+  <h2>Beim Einfedern wandert die Geometrie</h2>
+  <p class="lead">Sturz und Spur sind keine festen Werte: Sie ändern sich mit jedem Millimeter Federweg. Deshalb wird nur in der vom Hersteller vorgegebenen Fahrzeuglage gemessen, und deshalb muss nach einer Tieferlegung immer vermessen werden.</p>
+  <div class="fed">
+   <div class="view">
+    <h3>Linkes Vorderrad von vorn, Aufbau steht still</h3>
+    <svg id="fV" viewBox="0 0 340 330" role="img" aria-label="Radaufhängung beim Ein- und Ausfedern"></svg>
+    <p>Radneigung zur Verdeutlichung 3-fach überhöht, Lenker maßstäblich.</p>
+   </div>
+   <div>
+    <div class="seg" role="group" aria-label="Achsbauart"><button id="fT-mp" aria-pressed="true">McPherson</button><button id="fT-dq" aria-pressed="false">Doppelquerlenker</button></div>
+    <div class="seg pro-only" role="group" aria-label="Höhenlage Spurstange"><button id="fR-ok" aria-pressed="true">Spurstange korrekt</button><button id="fR-hi" aria-pressed="false">zu hoch</button><button id="fR-lo" aria-pressed="false">zu tief</button></div>
+    <div class="sl"><label for="fS">Federweg <output id="fSo"></output></label><input type="range" id="fS" min="-90" max="90" step="1" value="0"><small>Links ausfedern (Rad hängt durch), rechts einfedern (Rad drückt nach oben)</small></div>
+    <button class="play" id="fP">Federn abspielen</button>
+    <div class="fig"><div><span>Sturz</span><b id="fG"></b></div><div><span>Einzelspur</span><b id="fZ"></b></div><div class="pro-only"><span>Spurweitenänderung</span><b id="fW"></b></div></div>
+    <div class="box"><h3>Kennlinien über dem Federweg</h3><svg id="fC1" viewBox="0 0 300 130" role="img" aria-label="Sturz über Federweg"></svg><svg id="fC2" viewBox="0 0 300 130" role="img" aria-label="Spur über Federweg"></svg></div>
+    <p id="fTx" style="font-size:15.5px"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+#abhaengigkeiten{background:var(--pan)}
+.dep{display:grid;gap:10px}
+.dr{display:grid;grid-template-columns:minmax(0,200px) 34px minmax(0,220px) minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:12px 14px}
+.dr .a,.dr .z{font-weight:700}
+.dr .z{color:var(--blue)}
+.dr .ar{font-size:24px;color:var(--red);text-align:center}
+.dr p{margin:0;font-size:15.5px}
+@media(max-width:820px){.dr{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}.dr p{grid-column:1/-1}}
+.incl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px;background:var(--bg);border-radius:14px;padding:16px;align-items:center}
+@media(max-width:700px){.incl{grid-template-columns:minmax(0,1fr)}}
+.incl svg{width:100%;max-width:360px;height:auto}
+.slab{background:var(--yel);color:#14181d;border-radius:10px;padding:10px 14px;font-weight:600}
+</style>
+<section id="abhaengigkeiten" class="band">
+ <div class="wrap">
+  <h2>Ein Wert verstellt den nächsten</h2>
+  <p class="lead">Wer die Abhängigkeiten kennt, stellt in der richtigen Reihenfolge ein und erkennt verbogene Bauteile, statt sie „wegzueinstellen“.</p>
+  <div class="dep" id="dep"></div>
+  <div class="incl pro-only">
+   <svg viewBox="0 0 220 170" role="img" aria-label="Eingeschlossener Winkel aus Spreizung und Sturz">
+    <line x1="0" y1="160" x2="220" y2="160" class="gr"/>
+    <line x1="140" y1="10" x2="140" y2="160" class="ref"/>
+    <g transform="rotate(8 140 160)"><rect x="126" y="40" width="28" height="120" rx="6" class="wh"/><line x1="140" y1="30" x2="140" y2="160" stroke="var(--yel)" stroke-width="2"/></g>
+    <line x1="88" y1="10" x2="128" y2="160" class="ax"/>
+    <path d="M140 40 A120 120 0 0 1 157 41" class="hi"/>
+    <text x="150" y="30" class="r">γ</text>
+    <text x="60" y="28" class="b">Lenkachse</text>
+    <text x="8" y="150">← Fahrzeugmitte</text>
+    <text x="150" y="150" fill="var(--yel)">Radmitte</text>
+   </svg>
+   <div>
+    <h3>Eingeschlossener Winkel = Spreizung + Sturz</h3>
+    <p>Die Summe ist durch Federbein bzw. Achsschenkel festgelegt. Daraus folgt eine sichere Diagnose:</p>
+    <p class="slab">Summe links ≠ rechts → Achsschenkel oder Federbein verbogen.<br>Summe gleich, aber Sturz und Spreizung beide verschoben → Querlenker, Domlager oder Hilfsrahmen verschoben.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;counter-reset:s}
+.steps li{counter-increment:s;border-top:4px solid var(--blue);background:var(--pan);border-radius:0 0 12px 12px;padding:12px 14px}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:var(--bg);font-weight:700;margin-right:8px}
+.steps b{font-size:17px}
+.steps p{margin:.4em 0 0;font-size:15.5px}
+.steps li.k{border-top-color:var(--yel)}
+</style>
+<section id="ablauf" class="band">
+ <div class="wrap">
+  <h2>Erst prüfen, dann messen, dann einstellen</h2>
+  <p class="lead">Eine Achsvermessung ist nur so gut wie die Vorbereitung. Gelb markierte Schritte sind die häufigsten Fehlerquellen in der Werkstatt.</p>
+  <ol class="steps" id="steps"></ol>
+ </div>
+</section>
+
+<style>
+#reifen{background:var(--pan)}
+.tires{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.tire{background:var(--bg);border-radius:14px;padding:14px}
+.tire svg{width:100%;height:auto}
+.tire h3{font-size:21px;margin-top:6px}
+.tire p{margin:.3em 0;font-size:15.5px}
+.geo{font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;border:2px solid currentColor;display:inline-block}
+.geo.y{color:var(--blue)}.geo.n{color:var(--mut)}
+</style>
+<section id="reifen" class="band">
+ <div class="wrap">
+  <h2>Der Reifen verrät die Ursache</h2>
+  <p class="lead">Nicht jeder Verschleiß kommt von der Achsgeometrie. Vor der Vermessung klären: Liegt es an Spur und Sturz, am Luftdruck oder an verschlissenen Bauteilen?</p>
+  <div class="tires" id="tires"></div>
+ </div>
+</section>
+
+<style>
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.case{border:1px solid var(--line);border-radius:14px;padding:16px}
+.case .sym{font-size:18px;font-weight:700;margin:0 0 4px}
+.case .det{color:var(--mut);margin:0 0 10px;font-size:15.5px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;background:var(--pan);color:var(--ink);border:2px solid transparent;border-radius:10px;padding:10px 12px;min-height:44px;font-size:15.5px}
+.opts button:hover{border-color:var(--blue)}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{margin-top:10px;font-size:15.5px;padding:10px 12px;border-radius:10px;background:var(--pan)}
+.fb:empty{display:none}
+.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+</style>
+<section id="diagnose" class="band">
+ <div class="wrap">
+  <h2>Kunde beschwert sich: Was ist die Ursache?</h2>
+  <p class="lead">Lies das Symptom, wähle die wahrscheinlichste Ursache und vergleiche mit der Erklärung.</p>
+  <div class="cases" id="cases"></div>
+ </div>
+</section>
+
+<style>
+#protokoll{background:var(--pan)}
+.sheet{background:var(--bg);border-radius:14px;padding:16px;box-shadow:0 1px 0 var(--line)}
+.sheet .hd{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px;color:var(--mut);margin-bottom:10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;font-size:15.5px}
+th{font-size:14px;color:var(--mut)}
+td.ax{font-weight:700;color:var(--blue)}
+.tg{display:flex;gap:4px}
+.tg button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:40px;font-weight:600;font-size:14px}
+.tg button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--bg)}
+tr.r-ok td:last-child{box-shadow:inset 4px 0 0 var(--ok)}tr.r-no td:last-child{box-shadow:inset 4px 0 0 var(--bad)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{background:var(--blue);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
+.btn.s{background:var(--pan);color:var(--ink)}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+@media(max-width:760px){.pq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="protokoll" class="band">
+ <div class="wrap">
+  <h2>Messprotokoll lesen und Arbeit planen</h2>
+  <p class="lead">Kunde: „Seit dem Bordsteinkontakt hinten rechts steht das Lenkrad schief.“ Bewerte jeden Istwert, dann beantworte die beiden Fragen darunter.</p>
+  <div class="sheet">
+   <div class="hd"><span>Messprotokoll „Vorher“, Kompaktwagen</span><span>Beispieldaten für den Unterricht</span></div>
+   <div class="scroll"><table class="stack" id="ptab"><thead><tr><th>Achse</th><th>Messwert</th><th>Soll (Toleranz)</th><th>Ist</th><th>Bewertung</th></tr></thead><tbody></tbody></table></div>
+   <div class="act"><button class="btn" id="pChk">Bewertung prüfen</button><button class="btn s" id="pRst">Zurücksetzen</button><span id="pRes" style="font-weight:700"></span></div>
+  </div>
+  <div class="pq" id="pq"></div>
+ </div>
+</section>
+
+<style>
+.qhd{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+.score{flex:1;min-width:220px}
+.bar{height:14px;background:var(--pan);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.score b{font-size:28px;font-family:"Barlow Condensed",sans-serif}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px}
+.q .sym{font-weight:700;margin:0 0 8px;font-size:17px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+</style>
+<section id="quiz" class="band">
+ <div class="wrap">
+  <div class="qhd">
+   <div><h2>Wissen prüfen</h2><p class="lead" style="margin:0">Die Fragen passen sich der gewählten Stufe an.</p></div>
+   <div class="score"><p style="margin:0 0 4px"><b id="qS">0</b> von <span id="qN">0</span> richtig</p><div class="bar"><i id="qBar"></i></div></div>
+   <button class="btn s" id="qRst">Neu starten</button>
+  </div>
+  <div class="qs" id="qs"></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Richtwerte und Beispieldaten dienen dem Unterricht. Für Einstellarbeiten gelten ausschließlich die Herstellervorgaben und die Anleitung des Achsmessgeräts.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=d=>{const s=d<-0.004?'−':(d>0.004?'+':'±');const a=Math.abs(d);let g=Math.floor(a),m=Math.round((a-g)*60);if(m===60){g++;m=0}return s+g+'°'+String(m).padStart(2,'0')+"'"};
+const fmm=v=>(v<0?'−':(v>0?'+':'±'))+Math.abs(Math.round(v))+' mm';
+const rad=d=>d*Math.PI/180;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Simulator ---------- */
+const C=[
+ {id:'toe',l:'Einzelspur je Rad',h:'Soll 0°00\' bis +0°10\'',min:-0.6,max:0.6,st:0.02,v:0.08},
+ {id:'cam',l:'Sturz',h:'Soll −1°00\' bis 0°00\'',min:-3,max:2,st:0.05,v:-0.5},
+ {id:'cas',l:'Nachlaufwinkel',h:'Soll +7°00\' bis +8°00\'',min:0,max:12,st:0.25,v:7.5},
+ {id:'kpi',l:'Spreizung',h:'Kontrollwert 12°30\' bis 14°00\'',min:6,max:18,st:0.25,v:13},
+ {id:'dcam',l:'Sturzdifferenz rechts − links',h:'Max. 0°30\'',min:-1.5,max:1.5,st:0.05,v:0,pro:1},
+ {id:'dcas',l:'Nachlaufdifferenz rechts − links',h:'Max. 0°30\'',min:-2,max:2,st:0.1,v:0,pro:1},
+ {id:'det',l:'Änderung Felgen-Einpresstiefe',h:'Negativ = Rad wandert nach außen',min:-30,max:30,st:1,v:0,pro:1,mm:1}
+];
+const S={};C.forEach(c=>S[c.id]=c.v);
+$('#sliders').innerHTML=C.map(c=>`<div class="sl${c.pro?' pro-only':''}"><label for="s-${c.id}">${c.l}<output id="o-${c.id}"></output></label><input type="range" id="s-${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${c.v}"><small>${c.h}</small></div>`).join('');
+const P=[
+ ['Sollwerte',{toe:0.08,cam:-0.5,cas:7.5,kpi:13,dcam:0,dcas:0,det:0},'rs'],
+ ['Tiefergelegt',{toe:0.25,cam:-2.2,cas:7.2,kpi:13.3}],
+ ['Bordsteinschaden',{toe:-0.3,cam:-1.4,cas:6.2,kpi:11.5,dcam:0.9,dcas:1.3}],
+ ['Wenig Nachlauf',{toe:0.08,cam:-0.4,cas:3.5,kpi:13}],
+ ['Felgen ET −25',{det:-25},'',1]
+];
+$('#presets').innerHTML=P.map((p,i)=>`<button data-p="${i}" class="${p[2]||''}${p[3]?' pro-only':''}">${p[0]}</button>`).join('');
+const setS=o=>{for(const k in o){S[k]=o[k];const e=$('#s-'+k);if(e)e.value=o[k]}draw()};
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS(P[+b.dataset.p][1])});
+$('#sliders').addEventListener('input',e=>{const id=e.target.id.slice(2);S[id]=+e.target.value;draw()});
+
+function draw(){
+ C.forEach(c=>{$('#o-'+c.id).textContent=c.mm?fmm(S[c.id]):fm(S[c.id])});
+ const pro=document.body.classList.contains('pro');
+ const toe=S.toe,cam=S.cam,cas=S.cas,kpi=S.kpi;
+ /* top view */
+ const a=cl(toe*12,-14,14);
+ const wheel=(x,ang)=>{const r=rad(ang),ex=x+Math.sin(r)*120,ey=100-Math.cos(r)*120;return `<line x1="${x}" y1="100" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#ffd400" stroke-dasharray="5 4" stroke-width="1.5"/><g transform="rotate(${ang.toFixed(2)} ${x} 100)"><rect x="${x-13}" y="66" width="26" height="68" rx="6" fill="#0b1a2e" stroke="#9fc0e8" stroke-width="2"/><line x1="${x}" y1="70" x2="${x}" y2="130" stroke="#9fc0e8" stroke-width="1"/></g>`};
+ const kind=toe>0.004?'Vorspur':(toe<-0.004?'Nachspur':'Spur 0');
+ const arm=(x,ang,sd)=>{const r=rad(ang),dx=sd*15,dy=28;return [x+dx*Math.cos(r)-dy*Math.sin(r),100+dx*Math.sin(r)+dy*Math.cos(r)]};
+ const aL=arm(75,a,1),aR=arm(225,-a,-1);
+ const susp=`<polygon points="80,103 122,86 122,120" fill="none" stroke="#7d93b2" stroke-width="3" stroke-linejoin="round"/><polygon points="220,103 178,86 178,120" fill="none" stroke="#7d93b2" stroke-width="3" stroke-linejoin="round"/><circle cx="122" cy="86" r="3.5" fill="#7d93b2"/><circle cx="122" cy="120" r="3.5" fill="#7d93b2"/><circle cx="178" cy="86" r="3.5" fill="#7d93b2"/><circle cx="178" cy="120" r="3.5" fill="#7d93b2"/><rect x="112" y="${aL[1]-4}" width="76" height="8" rx="3" fill="#7d93b2"/><line x1="114" y1="${aL[1]}" x2="${aL[0].toFixed(1)}" y2="${aL[1].toFixed(1)}" stroke="#fff" stroke-width="2.5"/><line x1="186" y1="${aL[1]}" x2="${aR[0].toFixed(1)}" y2="${aR[1].toFixed(1)}" stroke="#fff" stroke-width="2.5"/><text x="150" y="${aL[1]+20}" text-anchor="middle" fill="#bcd2ee" style="font-size:11px">Lenkgetriebe, Spurstangen</text><text x="150" y="80" text-anchor="middle" fill="#bcd2ee" style="font-size:11px">Querlenker</text>`;
+ $('#vTop').innerHTML=`<rect x="55" y="40" width="190" height="175" rx="40" fill="none" stroke="#5d7698" stroke-dasharray="6 5"/><line x1="150" y1="20" x2="150" y2="70" stroke="#5d7698" stroke-width="1"/><polygon points="150,8 142,24 158,24" fill="#fff"/><text x="160" y="22" fill="#fff">Fahrtrichtung</text>${susp}${wheel(75,a)}${wheel(225,-a)}<text x="150" y="170" text-anchor="middle" fill="#ffd400" style="font-size:15px">${kind}</text>`;
+ $('#tTop').innerHTML=`Einzelspur <b>${fm(toe)}</b> · Gesamtspur <b>${fm(toe*2)}</b><span class="pro-only"> ≈ <b>${(406*Math.sin(rad(toe*2))).toFixed(1).replace('.',',')} mm</b> am 16″-Felgenhorn</span>`;
+ /* front view (linkes Rad von vorn, Fahrzeugmitte links) */
+ const sc=95/310,cx=190,gy=225,hy=gy-95;
+ const ce=cl(cam*4,-16,12);
+ const d=60-S.det;const dpx=d*sc;const ts=Math.tan(rad(kpi));
+ const x0=cx-dpx,xt=x0-(hy-12)*ts,xg=x0+95*ts,xb=x0+(95+14)*ts;
+ const rs=(cx-xg)/sc;
+ const incl=kpi+cam;
+ const xa=y=>x0+(y-hy)*ts, jy=gy-38, ty=hy-28;
+ const hx=cx+95*Math.sin(rad(ce)),hyy=gy-95*Math.cos(rad(ce));
+ const zig=(f,y1,y2,n,w)=>{let p='';for(let i=0;i<=n;i++){const y=y1+(y2-y1)*i/n;p+=`${(f(y)+(i%2?w:-w)).toFixed(1)},${y.toFixed(1)} `}return p};
+ const fSusp=`<line x1="${xa(40).toFixed(1)}" y1="40" x2="${xa(ty).toFixed(1)}" y2="${ty}" stroke="#7d93b2" stroke-width="13" stroke-linecap="round"/><polyline points="${zig(xa,52,104,8,11)}" fill="none" stroke="#bcd2ee" stroke-width="2.5"/><rect x="${(xa(24)-16).toFixed(1)}" y="18" width="32" height="10" rx="3" fill="#bcd2ee"/><polyline points="${xa(ty).toFixed(1)},${ty} ${hx.toFixed(1)},${hyy.toFixed(1)} ${xa(jy).toFixed(1)},${jy}" fill="none" stroke="#7d93b2" stroke-width="6" stroke-linejoin="round"/><line x1="${xa(jy).toFixed(1)}" y1="${jy}" x2="22" y2="${gy-50}" stroke="#7d93b2" stroke-width="6" stroke-linecap="round"/><circle cx="22" cy="${gy-50}" r="6" fill="none" stroke="#bcd2ee" stroke-width="3"/><circle cx="${xa(jy).toFixed(1)}" cy="${jy}" r="6" fill="#bcd2ee"/><text x="${(xa(24)-20).toFixed(1)}" y="46" text-anchor="end" fill="#bcd2ee" style="font-size:11px">Domlager</text><text x="24" y="${gy-60}" fill="#bcd2ee" style="font-size:11px">Querlenker</text><text x="${(xa(jy)-8).toFixed(1)}" y="${jy+18}" text-anchor="end" fill="#bcd2ee" style="font-size:11px">Traggelenk</text><text x="${(xa(80)-16).toFixed(1)}" y="84" text-anchor="end" fill="#bcd2ee" style="font-size:11px">Federbein</text>`;
+ $('#vFront').innerHTML=`<line x1="0" y1="${gy}" x2="300" y2="${gy}" stroke="#9fc0e8" stroke-width="2"/><line x1="${cx}" y1="15" x2="${cx}" y2="${gy}" stroke="#5d7698" stroke-dasharray="4 4"/><g transform="rotate(${ce.toFixed(2)} ${cx} ${gy})"><rect x="${cx-22}" y="${gy-190}" width="44" height="190" rx="10" fill="#0b1a2e" stroke="#9fc0e8" stroke-width="2" fill-opacity=".85"/><rect x="${cx-8}" y="${gy-150}" width="16" height="110" rx="3" fill="#2d4e78" fill-opacity=".7"/><line x1="${cx}" y1="${gy-200}" x2="${cx}" y2="${gy}" stroke="#ffd400" stroke-width="1.5"/></g>${fSusp}<line x1="${xt.toFixed(1)}" y1="12" x2="${xb.toFixed(1)}" y2="${gy+14}" stroke="#7fd3ff" stroke-width="4" stroke-linecap="round"/><circle cx="${x0.toFixed(1)}" cy="${hy}" r="4" fill="#7fd3ff"/><line x1="${xg.toFixed(1)}" y1="${gy+10}" x2="${cx}" y2="${gy+10}" stroke="#ff7a5e" stroke-width="4"/><text x="8" y="30" fill="#fff">← Fahrzeugmitte</text><text x="${(xt-4).toFixed(1)}" y="28" text-anchor="end" fill="#7fd3ff">Lenkachse</text><text x="${cx+30}" y="30" fill="#ffd400">Sturz ${fm(cam)}</text><text x="8" y="${gy+20}" fill="#ff7a5e">r = ${fmm(rs)}</text>`;
+ $('#tFront').innerHTML=`Sturz <b>${fm(cam)}</b> · Spreizung <b>${fm(kpi).replace('+','')}</b><span class="pro-only"> · Lenkrollhalbmesser <b>${fmm(rs)}</b> · eingeschlossener Winkel <b>${fm(incl).replace('+','')}</b></span>`;
+ /* side view */
+ const tc=Math.tan(rad(cas)),scx=175,scy=130;
+ const xg2=scx-95*tc,n=310*tc;
+ const xs=y=>scx-(y-scy)*tc, sj=gy-40;
+ const sSusp=`<line x1="${xs(40).toFixed(1)}" y1="40" x2="${xs(scy-22).toFixed(1)}" y2="${scy-22}" stroke="#7d93b2" stroke-width="13" stroke-linecap="round"/><polyline points="${zig(xs,52,100,8,11)}" fill="none" stroke="#bcd2ee" stroke-width="2.5"/><rect x="${(xs(24)-16).toFixed(1)}" y="18" width="32" height="10" rx="3" fill="#bcd2ee"/><line x1="${(xs(sj)-55).toFixed(1)}" y1="${sj+4}" x2="${(xs(sj)+75).toFixed(1)}" y2="${sj+2}" stroke="#7d93b2" stroke-width="6" stroke-linecap="round"/><circle cx="${(xs(sj)-55).toFixed(1)}" cy="${sj+4}" r="5" fill="none" stroke="#bcd2ee" stroke-width="3"/><circle cx="${(xs(sj)+75).toFixed(1)}" cy="${sj+2}" r="5" fill="none" stroke="#bcd2ee" stroke-width="3"/><circle cx="${xs(sj).toFixed(1)}" cy="${sj}" r="6" fill="#bcd2ee"/><text x="${(xs(70)+16).toFixed(1)}" y="70" fill="#bcd2ee" style="font-size:11px">Federbein</text>`;
+ $('#vSide').innerHTML=`<line x1="0" y1="${gy}" x2="300" y2="${gy}" stroke="#9fc0e8" stroke-width="2"/><line x1="${scx}" y1="15" x2="${scx}" y2="${gy}" stroke="#5d7698" stroke-dasharray="4 4"/><circle cx="${scx}" cy="${scy}" r="95" fill="#0b1a2e" stroke="#9fc0e8" stroke-width="2" fill-opacity=".85"/><circle cx="${scx}" cy="${scy}" r="58" fill="#2d4e78" fill-opacity=".7"/><circle cx="${scx}" cy="${scy}" r="10" fill="#9fc0e8"/>${sSusp}<line x1="${(scx+(scy-12)*tc).toFixed(1)}" y1="12" x2="${(scx-(gy+14-scy)*tc).toFixed(1)}" y2="${gy+14}" stroke="#7fd3ff" stroke-width="4" stroke-linecap="round"/><line x1="${xg2.toFixed(1)}" y1="${gy+10}" x2="${scx}" y2="${gy+10}" stroke="#ff7a5e" stroke-width="4"/><polygon points="10,26 26,18 26,34" fill="#fff"/><text x="32" y="30" fill="#fff">Fahrtrichtung</text><text x="290" y="30" text-anchor="end" fill="#7fd3ff">Lenkachse</text><text x="8" y="${gy+20}" fill="#ff7a5e">n = ${fmm(n).replace('+','')}</text>`;
+ $('#tSide').innerHTML=`Nachlaufwinkel <b>${fm(cas)}</b><span class="pro-only"> · Nachlaufstrecke <b>${Math.round(n)} mm</b></span>`;
+ /* wear */
+ const R=9,w=[];
+ const kc=cam>0?cl(cam/1.8,0,1):0, kci=cam<-0.8?cl((-cam-0.8)/2,0,1):0;
+ const t=toe-0.08, kt=t>0.06?cl(t/0.4,0,1):0, kti=t<-0.1?cl((-t-0.1)/0.4,0,1):0;
+ for(let i=0;i<R;i++){const p=i/(R-1);let v=0.08+kc*p**2*0.8+kci*(1-p)**2*0.8+kt*Math.max(0,p-0.6)*2*0.7+kti*Math.max(0,0.4-p)*2*0.7;w.push(cl(v,0,0.9))}
+ $('#prof').innerHTML=w.map(v=>`<i style="height:${Math.round(100-v*70)}%;--w:${(v*0.9).toFixed(2)}"></i>`).join('');
+ const wt=[];
+ if(kc>0.05)wt.push('Außenschulter durch positiven Sturz');
+ if(kci>0.05)wt.push('Innenschulter durch stark negativen Sturz');
+ if(kt>0.05)wt.push('Außenschulter mit Federgrat durch zu viel Vorspur');
+ if(kti>0.05)wt.push('Innenschulter mit Federgrat durch Nachspur');
+ $('#wearTxt').textContent=wt.length?'Erhöhter Verschleiß: '+wt.join('; ')+'.':'Gleichmäßiger Verschleiß über die Lauffläche.';
+ /* effects */
+ const E=[];
+ if(toe>0.17)E.push(['b','Zu viel Vorspur: Reifen werden ständig quer „radiert“. Mehr Rollwiderstand und Verbrauch, Außenschultern verschleißen.']);
+ else if(toe<0)E.push(['b','Nachspur: Geradeauslauf unruhig, Fahrzeug folgt Spurrillen und pendelt. Innenschultern verschleißen.']);
+ else E.push(['','Spur im Sollbereich: Unter Fahrkräften laufen die Räder nahezu parallel.']);
+ if(cam>0)E.push(['b','Positiver Sturz: weniger Seitenführung in Kurven, Außenschulter verschleißt.']);
+ else if(cam<-1)E.push(['w','Stark negativer Sturz: mehr Kurvenhalt, aber Innenschulter verschleißt; typisch nach Tieferlegung.']);
+ else E.push(['','Sturz im Sollbereich: gute Seitenführung bei gleichmäßigem Verschleiß.']);
+ if(cas<7)E.push(['b','Zu wenig Nachlauf: Lenkung stellt nach der Kurve schwach zurück, Geradeauslauf wirkt schwammig.']);
+ else if(cas>8)E.push(['w','Großer Nachlauf: starke Rückstellung und stabiler Geradeauslauf, aber hohe Lenkkräfte beim Rangieren.']);
+ else E.push(['','Nachlauf im Sollbereich: Lenkrad stellt sich nach der Kurve selbst zurück.']);
+ if(kpi<12.5||kpi>14)E.push(['b','Spreizung außerhalb des Kontrollbereichs. Sie ist nicht einstellbar: Verdacht auf verbogenes Federbein, verbogenen Achsschenkel oder verschobenen Querlenker.']);
+ else E.push(['','Spreizung plausibel: Beim Einlenken hebt sich das Fahrzeug leicht an und das Gewicht stellt die Räder zurück.']);
+ if(pro){
+  if(rs>15)E.push(['b',`Großer positiver Lenkrollhalbmesser (${fmm(rs)}): Bremskraft- und Fahrbahnunterschiede reißen spürbar am Lenkrad.`]);
+  else if(rs<-1)E.push(['',`Negativer Lenkrollhalbmesser (${fmm(rs)}): Bei ungleicher Bremswirkung lenkt das Rad stabilisierend gegen.`]);
+  else E.push(['w',`Lenkrollhalbmesser nahe null (${fmm(rs)}): geringe Störkräfte, aber kaum stabilisierende Wirkung beim Bremsen.`]);
+  const pull=S.dcam-0.5*S.dcas;
+  if(Math.abs(S.dcam)>0.5||Math.abs(S.dcas)>0.5)E.push(['b',`Seitendifferenz außerhalb Toleranz: Das Fahrzeug zieht nach ${pull>0?'rechts':'links'}. Es zieht zur Seite mit dem positiveren Sturz und mit dem kleineren Nachlauf.`]);
+  else if(Math.abs(pull)>0.2)E.push(['w',`Leichtes Ziehen nach ${pull>0?'rechts':'links'} möglich, Differenzen noch in Toleranz.`]);
+  else E.push(['','Keine nennenswerte Seitendifferenz: Fahrzeug zieht nicht.']);
+ }
+ $('#eff').innerHTML=E.map(e=>`<li class="${e[0]}">${e[1]}</li>`).join('');
+}
+
+/* ---------- Kennwerte ---------- */
+const SV={
+spur:`<svg viewBox="0 0 220 140"><line x1="110" y1="5" x2="110" y2="135" class="ref"/><g transform="rotate(8 60 72)"><rect x="49" y="32" width="22" height="80" rx="5" class="wh"/></g><g transform="rotate(-8 160 72)"><rect x="149" y="32" width="22" height="80" rx="5" class="wh"/></g><line x1="74" y1="28" x2="146" y2="28" class="hi"/><text x="110" y="22" text-anchor="middle" class="r">B (vorn)</text><line x1="52" y1="120" x2="168" y2="120" class="ax"/><text x="110" y="135" text-anchor="middle" class="b">A (hinten)</text><text x="4" y="14">↑ Fahrtrichtung</text></svg>`,
+sturz:`<svg viewBox="0 0 220 140"><line x1="0" y1="128" x2="220" y2="128" class="gr"/><line x1="120" y1="8" x2="120" y2="128" class="ref"/><g transform="rotate(10 120 128)"><rect x="106" y="28" width="28" height="100" rx="6" class="wh"/><line x1="120" y1="20" x2="120" y2="128" class="ax"/></g><path d="M120 40 A88 88 0 0 1 135 41" class="hi"/><text x="138" y="36" class="r">+γ</text><text x="4" y="20">← Fahrzeugmitte</text><text x="160" y="120">außen</text></svg>`,
+nach:`<svg viewBox="0 0 220 140"><line x1="0" y1="122" x2="220" y2="122" class="gr"/><circle cx="120" cy="70" r="52" class="wh"/><circle cx="120" cy="70" r="30" class="rim"/><line x1="120" y1="5" x2="120" y2="122" class="ref"/><line x1="137" y1="5" x2="103" y2="132" class="ax"/><line x1="106" y1="128" x2="120" y2="128" class="hi"/><path d="M120 22 A48 48 0 0 1 133 24" class="hi"/><text x="136" y="18" class="r">τ</text><text x="4" y="18">← Fahrtrichtung</text><text x="60" y="138" class="r">n</text></svg>`,
+spreiz:`<svg viewBox="0 0 220 140"><line x1="0" y1="128" x2="220" y2="128" class="gr"/><rect x="128" y="28" width="28" height="100" rx="6" class="wh"/><line x1="142" y1="10" x2="142" y2="128" class="ref"/><line x1="96" y1="5" x2="126" y2="132" class="ax"/><line x1="96" y1="5" x2="96" y2="60" class="ref"/><path d="M96 40 A35 35 0 0 0 104 39" class="hi"/><text x="102" y="30" class="r">σ</text><text x="4" y="20">← Fahrzeugmitte</text></svg>`,
+nst:`<svg viewBox="0 0 220 140"><line x1="0" y1="122" x2="220" y2="122" class="gr"/><circle cx="120" cy="70" r="52" class="wh"/><line x1="140" y1="5" x2="100" y2="132" class="ax"/><circle cx="104" cy="122" r="4" fill="var(--blue)"/><circle cx="120" cy="122" r="4" fill="var(--red)"/><line x1="104" y1="132" x2="120" y2="132" class="hi"/><text x="60" y="137" class="r">Nachlaufstrecke n</text><text x="4" y="18">← Fahrtrichtung</text><text x="150" y="112">Aufstandspunkt</text></svg>`,
+lrh:`<svg viewBox="0 0 220 140"><line x1="0" y1="118" x2="220" y2="118" class="gr"/><rect x="128" y="18" width="34" height="100" rx="7" class="wh"/><line x1="145" y1="10" x2="145" y2="118" class="ref"/><line x1="98" y1="5" x2="126" y2="126" class="ax"/><circle cx="124" cy="118" r="4" fill="var(--blue)"/><line x1="124" y1="128" x2="145" y2="128" class="hi"/><text x="150" y="133" class="r">+r (positiv)</text><text x="4" y="20">← Fahrzeugmitte</text><text x="4" y="136" class="b">Durchstoßpunkt innen</text></svg>`,
+sdw:`<svg viewBox="0 0 220 140"><line x1="40" y1="125" x2="220" y2="125" class="ref"/><line x1="0" y1="125" x2="40" y2="125" class="ref"/><rect x="83" y="113" width="14" height="24" rx="3" class="wh"/><rect x="153" y="113" width="14" height="24" rx="3" class="wh"/><line x1="90" y1="125" x2="160" y2="125" class="gr"/><line x1="90" y1="30" x2="160" y2="30" class="gr"/><g transform="rotate(-26.6 90 30)"><rect x="83" y="18" width="14" height="24" rx="3" class="wh"/></g><g transform="rotate(-20.8 160 30)"><rect x="153" y="18" width="14" height="24" rx="3" class="wh"/></g><line x1="90" y1="30" x2="0" y2="75" class="ax"/><line x1="160" y1="30" x2="0" y2="91" class="ax"/><text x="60" y="16" class="r">δi ≈ 27°</text><text x="150" y="12" class="r">δa ≈ 21°</text><text x="4" y="118" class="b">Lenkpol</text></svg>`,
+faw:`<svg viewBox="0 0 220 140"><line x1="110" y1="5" x2="110" y2="135" class="ref"/><rect x="50" y="12" width="16" height="34" rx="4" class="wh"/><rect x="154" y="12" width="16" height="34" rx="4" class="wh"/><g transform="rotate(7 58 105)"><rect x="50" y="88" width="16" height="34" rx="4" class="wh"/></g><g transform="rotate(7 162 105)"><rect x="154" y="88" width="16" height="34" rx="4" class="wh"/></g><line x1="110" y1="105" x2="124" y2="5" class="hi"/><text x="128" y="66" class="r">Fahrachse</text><text x="4" y="70">Mittellinie</text><text x="113" y="135">↑ Fahrt</text></svg>`,
+ver:`<svg viewBox="0 0 220 140"><rect x="50" y="14" width="18" height="38" rx="4" class="wh"/><rect x="152" y="28" width="18" height="38" rx="4" class="wh"/><rect x="50" y="92" width="18" height="38" rx="4" class="wh"/><rect x="152" y="92" width="18" height="38" rx="4" class="wh"/><line x1="59" y1="33" x2="161" y2="33" class="ref"/><line x1="59" y1="33" x2="161" y2="47" class="hi"/><line x1="59" y1="111" x2="161" y2="111" class="ax"/><text x="98" y="26" class="r">Versatz</text><text x="4" y="80">↑ Fahrtrichtung</text></svg>`
+};
+const K=[
+ {t:'Spur und Gesamtspur',s:SV.spur,was:'Winkel zwischen Radmittelebene und Fahrzeuglängsachse in der Draufsicht. Vorspur (+): Räder zeigen vorn zueinander, Maß B kleiner als A. Nachspur (−): umgekehrt. Gesamtspur = Summe der beiden Einzelspuren.',warum:'Gleicht die elastische Nachgiebigkeit der Lagerungen aus: Roll- und Antriebskräfte drücken die Räder während der Fahrt auseinander bzw. zusammen. Bei Fahrt sollen die Räder parallel laufen.',soll:'Vorderachse Gesamtspur meist 0°00\' bis +0°20\', Hinterachse häufig +0°10\' bis +0°30\'.',f:'Zu viel Vorspur: Außenschultern mit Federgrat. Nachspur: Innenschultern, unruhiger Geradeauslauf. Einzelspuren ungleich verteilt: Lenkrad steht schief.'},
+ {t:'Sturz',s:SV.sturz,was:'Neigung der Radmittelebene zur Senkrechten, Ansicht von vorn. Positiv: Rad oben nach außen geneigt. Negativ: oben nach innen.',warum:'Negativer Sturz stellt das kurvenäußere, stark belastete Rad in der Kurve aufrechter und erhöht so die Seitenführung.',soll:'Vorderachse etwa −0°30\' bis −1°30\', Hinterachse −1°00\' bis −2°00\'.',f:'Einseitiger Schulterverschleiß. Sturzdifferenz über 0°30\': Fahrzeug zieht zur Seite mit dem positiveren Sturz.'},
+ {t:'Nachlaufwinkel',s:SV.nach,was:'Neigung der Lenkachse in Fahrtrichtung, Seitenansicht. Positiv: Lenkachse oben nach hinten geneigt, sie trifft die Fahrbahn vor dem Radaufstandspunkt.',warum:'Das Rad wird „nachgezogen“ wie eine Einkaufswagenrolle: Seitenkräfte erzeugen ein Rückstellmoment. Ergebnis: Geradeauslauf und selbsttätige Rückstellung der Lenkung. Beim Einlenken wird das kurvenäußere Rad zusätzlich negativ gestürzt.',soll:'Pkw meist +3° bis +10°, häufig um +7°.',f:'Zu klein: schwammige Lenkung, schwache Rückstellung. Zu groß: hohe Lenkkräfte. Differenz links/rechts: Zug zur Seite mit dem kleineren Nachlauf.'},
+ {t:'Spreizung',s:SV.spreiz,was:'Neigung der Lenkachse quer zur Fahrtrichtung, Ansicht von vorn. Die Lenkachse ist oben zur Fahrzeugmitte geneigt.',warum:'Beim Einlenken hebt sich das Fahrzeug minimal an. Das Gewicht drückt die Räder in Geradeausstellung zurück, auch bei sehr langsamer Fahrt. Zusätzlich verkleinert die Spreizung den Lenkrollhalbmesser.',soll:'Etwa 10° bis 15°, in der Regel nicht einstellbar und nur Kontrollwert.',f:'Abweichung oder Seitenunterschied deutet auf Verformung hin: Federbein, Achsschenkel, Querlenker oder Hilfsrahmen.'},
+ {t:'Nachlaufstrecke',p:1,s:SV.nst,was:'Abstand in Längsrichtung zwischen dem Durchstoßpunkt der Lenkachse in der Fahrbahn und dem Radaufstandspunkt.',warum:'Sie ist der Hebelarm, an dem die Seitenkräfte das Rückstellmoment erzeugen. Ergibt sich aus Nachlaufwinkel und Radradius; hinzu kommt der Reifennachlauf.',soll:'Typisch 10 bis 40 mm.',f:'Größere Raddurchmesser oder geänderter Nachlaufwinkel verändern Lenkkraft und Rückstellung spürbar.'},
+ {t:'Lenkrollhalbmesser',p:1,s:SV.lrh,was:'Abstand in Querrichtung zwischen Durchstoßpunkt der Lenkachse und Radaufstandsmitte. Positiv: Durchstoßpunkt liegt innen. Negativ: Durchstoßpunkt liegt außen.',warum:'Bremskräfte wirken an diesem Hebel um die Lenkachse. Ein negativer Wert lenkt bei ungleichen Bremskräften (µ-Split, Ausfall eines Bremskreises bei Diagonalaufteilung) stabilisierend gegen.',soll:'Etwa −20 bis +20 mm, bei modernen Pkw häufig negativ.',f:'Falsche Einpresstiefe, Spurverbreiterungen oder nicht freigegebene Räder machen ihn positiver: Lenkunruhe, Reißen am Lenkrad beim Bremsen und auf unebener Fahrbahn.'},
+ {t:'Spurdifferenzwinkel',p:1,s:SV.sdw,was:'Unterschied der Lenkwinkel zwischen kurveninnerem und kurvenäußerem Rad. Gemessen meist bei 20° Einschlag des kurveninneren Rades.',warum:'Das kurveninnere Rad läuft auf dem engeren Radius und muss stärker einschlagen (Ackermann-Prinzip). Alle Radachsen sollen sich im Kurvenmittelpunkt schneiden, damit kein Rad radiert. Erzeugt wird das durch das Lenktrapez.',soll:'Herstellerwert, oft 1° bis 3° bei 20°; nicht einstellbar.',f:'Einseitige Abweichung: verbogener Spurhebel oder Spurstange. Folgen: Reifenquietschen, Radieren und Verschleiß bei Kurvenfahrt.'},
+ {t:'Fahrachswinkel',p:1,s:SV.faw,was:'Winkel zwischen der geometrischen Fahrachse (Winkelhalbierende der Hinterachs-Gesamtspur) und der Fahrzeuglängsmittelebene.',warum:'Die Hinterachse bestimmt, wohin das Fahrzeug tatsächlich fährt. Die Einzelspur vorn wird auf die Fahrachse bezogen, deshalb wird die Hinterachse zuerst gemessen und eingestellt.',soll:'Möglichst 0°00\', Toleranz meist ±0°10\' bis ±0°15\'.',f:'Fahrzeug fährt schräg („Hundegang“), Lenkrad steht bei Geradeausfahrt schief, obwohl die Vorderachsspur stimmt.'},
+ {t:'Radversatz',p:1,s:SV.ver,was:'Versatz der Räder einer Achse in Längsrichtung zueinander, angegeben als Winkel oder in mm.',warum:'Kontrollwert für Karosserie und Achsaufnahme. Ein Versatz entsteht praktisch nur durch Unfall, verschobenen Hilfsrahmen oder verbogene Lenker.',soll:'Nahe 0; Herstellertoleranz beachten.',f:'Hinweis auf Unfallschaden. Nicht „wegeinstellen“, sondern Ursache an Achsträger oder Karosserie suchen.'}
+];
+$('#cards').innerHTML=K.map(k=>`<article class="card${k.p?' pro-only':''}">${k.s}<h3>${k.t}${k.p?' <span class="tag">Profi</span>':''}</h3><dl><dt>Was ist das?</dt><dd>${k.was}</dd><dt>Wozu dient es?</dt><dd>${k.warum}</dd><dt>Richtwert</dt><dd>${k.soll}</dd><dt>Fehlerbild</dt><dd class="f">${k.f}</dd></dl></article>`).join('');
+
+/* ---------- Ein-/Ausfedern ---------- */
+const KIN={dq:{C:[-430,200],Ll:380,A:[-320,530],B0:[-100,560]},mp:{C:[-430,200],Ll:380,T:[-120,690]}};
+const vr=(v,a)=>[v[0]*Math.cos(a)+v[1]*Math.sin(a),-v[0]*Math.sin(a)+v[1]*Math.cos(a)];
+const vs=(a,b)=>[a[0]-b[0],a[1]-b[1]],va=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const ci=(A,r1,D,r2)=>{const v=vs(D,A),d=Math.hypot(v[0],v[1]),a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),m=[A[0]+a*v[0]/d,A[1]+a*v[1]/d],p=[-v[1]/d,v[0]/d],p1=[m[0]+h*p[0],m[1]+h*p[1]],p2=[m[0]-h*p[0],m[1]-h*p[1]];return p1[1]>p2[1]?p1:p2};
+const TR={ok:[240,0],hi:[285,-0.0035],lo:[195,0.0035]};
+const F={t:'mp',r:'ok',s:0};
+function kin(t,s){const k=KIN[t],dx=y=>[k.C[0]+Math.sqrt(k.Ll**2-(y-k.C[1])**2),y],D0=dx(170),D=dx(170+s);let T0,T;if(t==='dq'){T0=k.B0;const Lu=Math.hypot(...vs(k.B0,k.A)),L=Math.hypot(...vs(T0,D0));T=ci(k.A,Lu,D,L)}else{T0=T=k.T}const th=v=>Math.atan2(v[0],v[1]),d=th(vs(T,D))-th(vs(T0,D0)),mv=p=>va(D,vr(vs(p,D0),d));return {D,T,d,dg:d*180/Math.PI,W:mv([0,310]),P:mv([0,0]),K:mv([-70,240]),L:va(k.C,[(D[0]-k.C[0])*.6,(D[1]-k.C[1])*.6])}}
+const toeAt=s=>0.08+TR[F.r][1]*s-0.000008*s*s;
+const X=x=>255+x*.36,Y=y=>305-y*.36,pt=p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;
+function fDraw(){
+ const k=KIN[F.t],r=kin(F.t,F.s),ex=r.dg*3,g=-0.5+r.dg,z=toeAt(F.s);
+ $('#fSo').textContent=(F.s>0?'+':F.s<0?'−':'±')+Math.abs(F.s)+' mm '+(F.s>0?'eingefedert':F.s<0?'ausgefedert':'Konstruktionslage');
+ const tire=(W,a,ghost)=>`<g transform="translate(${X(W[0]).toFixed(1)} ${Y(W[1]).toFixed(1)}) rotate(${a.toFixed(2)})"><rect x="-37" y="-112" width="74" height="224" rx="14" fill="${ghost?'none':'#0b1a2e'}" fill-opacity=".85" stroke="${ghost?'#5d7698':'#9fc0e8'}" stroke-width="2" ${ghost?'stroke-dasharray="5 5"':''}/>${ghost?'':'<rect x="-26" y="-70" width="52" height="140" rx="4" fill="#2d4e78" fill-opacity=".6"/><line x1="0" y1="-122" x2="0" y2="112" stroke="#ffd400" stroke-width="1.5"/>'}</g>`;
+ const pv=(p,o)=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5.5" ${o?'fill="none" stroke="#bcd2ee" stroke-width="3"':'fill="#bcd2ee"'}/>`;
+ const ln=(a,b,w,c)=>`<line x1="${X(a[0]).toFixed(1)}" y1="${Y(a[1]).toFixed(1)}" x2="${X(b[0]).toFixed(1)}" y2="${Y(b[1]).toFixed(1)}" stroke="${c||'#7d93b2'}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const coil=(a,b,n,w)=>{let s='';const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;for(let i=0;i<=n;i++){const f=i/n,o=i%2?w:-w;s+=pt([a[0]+dx*f+nx*o,a[1]+dy*f+ny*o])+' '}return `<polyline points="${s}" fill="none" stroke="#bcd2ee" stroke-width="2.5"/>`};
+ let body=`<path d="M${X(-560)} ${Y(110)} H${X(-400)} V${Y(760)} H${X(-560)}Z" fill="#2d4e78"/><text x="${X(-550)}" y="${Y(120)+16}" fill="#bcd2ee" style="font-size:11px">Aufbau</text>`,link='';
+ if(F.t==='mp'){
+  body+=`<path d="M${X(-400)} ${Y(700)} H${X(-40)} V${Y(740)} H${X(-400)}Z" fill="#2d4e78"/>`;
+  const m1=va(r.D,[(k.T[0]-r.D[0])*.55,(k.T[1]-r.D[1])*.55]),c1=va(r.D,[(k.T[0]-r.D[0])*.5,(k.T[1]-r.D[1])*.5]),c2=va(r.D,[(k.T[0]-r.D[0])*.92,(k.T[1]-r.D[1])*.92]);
+  link+=ln(r.D,m1,15)+ln(m1,k.T,5,'#bcd2ee')+coil(c1,c2,10,11)+ln(r.D,r.W,6)+`<rect x="${X(k.T[0])-15}" y="${Y(k.T[1])-6}" width="30" height="10" rx="3" fill="#bcd2ee"/><text x="${X(k.T[0])-20}" y="${Y(k.T[1])+4}" text-anchor="end" fill="#bcd2ee" style="font-size:11px">Domlager</text><text x="${X(m1[0])+14}" y="${Y(m1[1])}" fill="#bcd2ee" style="font-size:11px">Federbein</text>`;
+ }else{
+  body+=`<path d="M${X(-400)} ${Y(500)} H${X(-310)} V${Y(560)} H${X(-400)}Z" fill="#2d4e78"/><path d="M${X(-400)} ${Y(600)} H${X(-260)} V${Y(640)} H${X(-400)}Z" fill="#2d4e78"/>`;
+  link+=ln(k.A,r.T,6)+pv(k.A,1)+ln(r.D,r.T,9)+ln(va(r.D,[(r.T[0]-r.D[0])*.45,(r.T[1]-r.D[1])*.45]),r.W,6)+ln(r.L,[-300,620],12)+coil(r.L,[-300,620],10,10)+pv(r.T)+`<text x="${X(r.T[0])-8}" y="${Y(r.T[1])-12}" text-anchor="end" fill="#bcd2ee" style="font-size:11px">oberer Querlenker</text><text x="${X(r.D[0])+12}" y="${Y(r.D[1])-40}" fill="#bcd2ee" style="font-size:11px">Radträger</text>`;
+ }
+ const ti=[-390,TR[F.r][0]];
+ link+=ln(k.C,r.D,7)+pv(k.C,1)+pv(r.D)+ln(ti,r.K,3,'#ffd400')+pv(ti,1)+`<text x="${X(k.C[0])}" y="${Y(k.C[1])+20}" fill="#bcd2ee" style="font-size:11px">unterer Querlenker</text><text x="${X(-380)}" y="${Y(ti[1])-16}" fill="#ffd400" style="font-size:11px">Spurstange</text>`;
+ const gy=Y(r.P[1]);
+ $('#fV').innerHTML=`<line x1="0" y1="${Y(0)}" x2="340" y2="${Y(0)}" stroke="#5d7698" stroke-dasharray="4 4"/>${body}${tire([0,310],-0.5*3,1)}${tire(r.W,(-0.5+r.dg)*3)}${link}<line x1="0" y1="${gy.toFixed(1)}" x2="340" y2="${gy.toFixed(1)}" stroke="#9fc0e8" stroke-width="2"/><text x="335" y="${(gy-6).toFixed(1)}" text-anchor="end" fill="#9fc0e8" style="font-size:11px">Fahrbahn</text><circle cx="${X(r.P[0]).toFixed(1)}" cy="${gy.toFixed(1)}" r="4" fill="#ff7a5e"/>`;
+ $('#fG').textContent=fm(g);$('#fZ').textContent=fm(z);$('#fW').textContent=fmm(r.P[0]);
+ const ss=[];for(let s=-90;s<=90;s+=5)ss.push(s);
+ chart('#fC1',ss.map(s=>[s,-0.5+kin(F.t,s).dg]),g,'Sturz');
+ chart('#fC2',ss.map(s=>[s,toeAt(s)]),z,'Spur');
+ const tx={mp:'McPherson: Das Federbein führt das Rad und ist zugleich Lenkachse. Wenige Bauteile, wenig Platzbedarf. Beim Einfedern wird der Sturz negativer, beim Ausfedern deutlich positiver; die Spurweite ändert sich spürbar.',dq:'Doppelquerlenker: Der obere Querlenker ist kürzer als der untere. Beim Einfedern zieht er den Radträger oben nach innen, der Sturz wird stark negativ. So steht das kurvenäußere Rad in der Kurve aufrechter.'};
+ const tr={ok:'',hi:' Spurstange zu hoch: Beim Einfedern geht das Rad in Nachspur. Folge: Das Auto lenkt bei Bodenwellen von selbst („Bump Steer“), Spurrinnen-Empfindlichkeit.',lo:' Spurstange zu tief: Beim Einfedern geht das Rad in Vorspur. Folge: Eigenlenken bei Bodenwellen und Kurvenfahrt.'};
+ $('#fTx').textContent=tx[F.t]+(document.body.classList.contains('pro')?tr[F.r]:'');
+}
+function chart(id,d,cur,lab){
+ const el=$(id),x=s=>36+(s+90)/180*254;let mn=Math.min(...d.map(p=>p[1]),cur),mx=Math.max(...d.map(p=>p[1]),cur);if(mx-mn<0.4){const m=(mx+mn)/2;mn=m-0.2;mx=m+0.2}const pad=(mx-mn)*.12;mn-=pad;mx+=pad;const y=v=>12+(mx-v)/(mx-mn)*92;
+ const path=d.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+ el.innerHTML=`<line x1="${x(0)}" y1="8" x2="${x(0)}" y2="106" stroke="#5d7698" stroke-dasharray="3 3"/><line x1="36" y1="106" x2="290" y2="106" stroke="#5d7698"/><path d="${path}" fill="none" stroke="#7fd3ff" stroke-width="3"/><circle cx="${x(F.s)}" cy="${y(cur).toFixed(1)}" r="6" fill="#ffd400"/><text x="2" y="16" fill="#bcd2ee" style="font-size:11px">${lab}</text><text x="2" y="${y(mx-pad)+4}" fill="#bcd2ee" style="font-size:10px">${fm(mx-pad)}</text><text x="2" y="${y(mn+pad)+4}" fill="#bcd2ee" style="font-size:10px">${fm(mn+pad)}</text><text x="36" y="124" fill="#bcd2ee" style="font-size:11px">← ausfedern</text><text x="290" y="124" text-anchor="end" fill="#bcd2ee" style="font-size:11px">einfedern →</text>`;
+}
+const fSeg=(pre,key)=>document.querySelectorAll(`[id^="${pre}"]`).forEach(b=>b.addEventListener('click',()=>{F[key]=b.id.slice(3);document.querySelectorAll(`[id^="${pre}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));fDraw()}));
+fSeg('fT-','t');fSeg('fR-','r');
+let fAnim=0,fT0=0;
+const fStep=t=>{if(!fT0)fT0=t;F.s=Math.round(Math.sin((t-fT0)/900)*85);$('#fS').value=F.s;fDraw();fAnim=requestAnimationFrame(fStep)};
+const fStop=()=>{cancelAnimationFrame(fAnim);fAnim=0;fT0=0;$('#fP').textContent='Federn abspielen'};
+$('#fP').addEventListener('click',()=>{if(fAnim){fStop()}else{$('#fP').textContent='Anhalten';fAnim=requestAnimationFrame(fStep)}});
+$('#fS').addEventListener('input',e=>{if(fAnim)fStop();F.s=+e.target.value;fDraw()});
+fDraw();
+
+/* ---------- Abhängigkeiten ---------- */
+const D=[
+ ['Sturz verstellen','Spur','Exzenter oder verschobene Federbeinlage ändern auch die Lage des Spurstangengelenks. Deshalb wird die Spur immer zuletzt eingestellt.'],
+ ['Nachlauf verstellen','Sturz','Bei vielen Achsen verstellt ein Lenker beide Winkel. Reihenfolge an der Vorderachse: Nachlauf, dann Sturz, dann Spur.'],
+ ['Einzelspur hinten','Fahrachswinkel und Lenkrad','Die Hinterachse legt die Fahrachse fest, auf die sich die Einzelspur vorn bezieht. Darum zuerst die Hinterachse einstellen.'],
+ ['Fahrzeughöhe und Beladung','Sturz, Spur, Nachlauf','Beim Einfedern wird der Sturz negativer und die Spur ändert sich. Nur in der vom Hersteller vorgegebenen Lage messen, Fahrwerk vorher einfedern.'],
+ ['Spurstangen ungleich lang','Lenkradstellung, Spurdifferenz','Lenkgetriebe in Mittelstellung, Lenkrad gerade fixieren, Gesamtspur gleichmäßig auf beide Seiten verteilen.'],
+ ['Spreizung, Sturz, Einpresstiefe','Lenkrollhalbmesser','Andere Felgen oder Distanzscheiben verschieben die Radmitte und damit den Lenkrollhalbmesser.',1],
+ ['Nachlaufwinkel und Raddurchmesser','Nachlaufstrecke','Größere Räder verlängern die Nachlaufstrecke: höhere Lenkkräfte, stärkere Rückstellung.',1],
+ ['Spureinstellung','Lenkwinkelsensor','Nach jeder Spurkorrektur die Nulllage des Lenkwinkelsensors mit dem Diagnosegerät anlernen, sonst greifen ESP und Assistenzsysteme falsch ein.'],
+ ['Reifendruck und Reifengröße','Messergebnis','Falscher Druck oder unterschiedliche Reifen verändern Radradius und Neigung und verfälschen alle Messwerte.']
+];
+$('#dep').innerHTML=D.map(d=>`<div class="dr${d[3]?' pro-only':''}"><span class="a">${d[0]}</span><span class="ar" aria-hidden="true">→</span><span class="z">${d[1]}</span><p>${d[2]}</p></div>`).join('');
+
+/* ---------- Ablauf ---------- */
+const A=[
+ ['Kundengespräch und Probefahrt','Symptom genau erfragen: Ziehen, Lenkrad schief, Geräusche, Verschleiß. Probefahrt auf ebener Strecke.'],
+ ['Reifen prüfen','Luftdruck nach Herstellerangabe, Profiltiefe, gleiche Reifen je Achse, Verschleißbild deuten.',1],
+ ['Spiel und Bauteile prüfen','Spurstangenköpfe, Axialgelenke, Traggelenke, Radlager, Lenkgetriebe, Lenker- und Domlager, Stoßdämpfer. Verschlissene Teile zuerst ersetzen.',1],
+ ['Fahrzeug in Messlage bringen','Beladung und Tankfüllung nach Herstellervorgabe, Fahrzeughöhe messen, Fahrzeug mittig auf den ebenen Messplatz.',1],
+ ['Drehteller und Schiebeplatten','Vorderräder mittig auf die Drehteller, Hinterräder auf Schiebeplatten. Arretierungen erst nach dem Absenken lösen.'],
+ ['Messwertaufnehmer montieren','Radhalter bzw. Targets fest und ohne Kontakt zur Karosserie anbringen.'],
+ ['Felgenschlag kompensieren','Rundlaufkompensation (Anheben und Drehen) oder Schiebekompensation nach Geräteanleitung. Danach Fahrwerk kräftig einfedern.',1],
+ ['Bremse und Lenkung fixieren','Bremspedalfeststeller setzen (für die Nachlaufmessung), Lenkrad zuerst exakt geradeaus stellen.'],
+ ['Messen','Nachlauf und Spreizung über Lenkeinschlag (z. B. ±10° oder ±20°), dann Sturz, Spur, Fahrachswinkel, Spurdifferenzwinkel. Vorher-Protokoll speichern.'],
+ ['Hinterachse einstellen','Sturz, dann Einzelspur hinten. So wird der Fahrachswinkel minimal.'],
+ ['Vorderachse einstellen','Nachlauf, dann Sturz, dann Einzelspur. Lenkrad mit Lenkradfeststeller gerade halten, Spur gleichmäßig verteilen.',1],
+ ['Abschluss','Kontermuttern und Schrauben mit Drehmoment anziehen, Kontrollmessung, Nachher-Protokoll, Lenkwinkelsensor anlernen, Probefahrt.']
+];
+$('#steps').innerHTML=A.map(s=>`<li${s[2]?' class="k"':''}><b>${s[0]}</b><p>${s[1]}</p></li>`).join('');
+
+/* ---------- Reifenbilder ---------- */
+const T=[
+ ['Außenschulter abgefahren',[.95,.95,.95,.94,.9,.8,.62,.45,.32],0,'Positiver Sturz, zu viel Vorspur oder sehr schnelle Kurvenfahrt.',1],
+ ['Innenschulter abgefahren',[.32,.45,.62,.8,.9,.94,.95,.95,.95],0,'Zu negativer Sturz (Tieferlegung, verbogene Teile) oder Nachspur.',1],
+ ['Federgrat (Sägezahn)',[.8,.8,.82,.84,.84,.82,.8,.75,.7],1,'Die Profilblöcke sind schräg abgerieben, beim Darüberstreichen fühlt man scharfe Kanten. Ursache: falsche Spur.',1],
+ ['Radieren in Kurven',[.7,.78,.86,.9,.9,.9,.86,.78,.7],2,'Schuppiger Verschleiß an beiden Schultern der Vorderräder: falscher Spurdifferenzwinkel, z. B. verbogener Spurhebel.',1],
+ ['Mitte abgefahren',[.95,.9,.78,.65,.6,.65,.78,.9,.95],0,'Luftdruck dauerhaft zu hoch. Keine Geometrieursache.',0],
+ ['Beide Schultern abgefahren',[.55,.72,.86,.93,.95,.93,.86,.72,.55],0,'Luftdruck zu niedrig oder Überladung. Keine Geometrieursache.',0],
+ ['Auswaschungen, Flecken',[.95,.6,.95,.95,.7,.95,.95,.62,.95],3,'Unregelmäßige Mulden rund um den Reifen: Stoßdämpfer defekt, Unwucht oder Radlagerspiel.',0]
+];
+const tsvg=(r,m)=>{let s='<svg viewBox="0 0 200 90" role="img" aria-label="Profilquerschnitt"><line x1="0" y1="18" x2="200" y2="18" class="ref"/><line x1="4" y1="80" x2="196" y2="80" class="gr"/>';const bw=20,gp=1.5;r.forEach((v,i)=>{const x=10+i*bw,h=v*62,y=80-h;if(m===1){s+=`<polygon points="${x+gp},80 ${x+gp},${y} ${x+bw-gp},${y+10} ${x+bw-gp},80" class="wh"/>`}else if(m===2){s+=`<path d="M${x+gp} 80 V${y+3} q4 -6 8 0 t8 0 V80Z" class="wh"/>`}else s+=`<rect x="${x+gp}" y="${y.toFixed(1)}" width="${bw-2*gp}" height="${h.toFixed(1)}" class="wh"/>`});return s+'<text x="10" y="13">neu</text><text x="10" y="89" style="font-size:10px">innen</text><text x="190" y="89" text-anchor="end" style="font-size:10px">außen</text></svg>'};
+$('#tires').innerHTML=T.map(t=>`<div class="tire">${tsvg(t[1],t[2])}<h3>${t[0]}</h3><p>${t[3]}</p><span class="geo ${t[4]?'y':'n'}">${t[4]?'Achsgeometrie prüfen':'Andere Ursache'}</span></div>`).join('');
+
+/* ---------- Multiple Choice ---------- */
+const mcHTML=(q,id)=>`<div class="${q.cls||'case'}${q.p?' pro-only':''}" data-q="${id}"><p class="sym">${q.q}${q.p?' <span class="tag">Profi</span>':''}</p>${q.d?`<p class="det">${q.d}</p>`:''}<div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`;
+const bindMC=(root,list,cb)=>root.addEventListener('click',e=>{const b=e.target.closest('.opts button');if(!b)return;const box=b.closest('[data-q]');if(box.dataset.done)return;const q=list[+box.dataset.q],i=+b.dataset.i,ok=i===q.a;box.dataset.done=ok?'1':'0';box.querySelectorAll('.opts button').forEach((x,j)=>{if(j===q.a)x.classList.add('ok');else if(j===i)x.classList.add('no')});box.querySelector('.fb').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'Richtig.':'Nicht ganz.'}</b> ${q.e}`;if(cb)cb()});
+
+const DG=[
+ {q:'Fahrzeug zieht auf ebener Straße nach rechts.',d:'Messwerte: Nachlauf links +7°40\', rechts +6°50\'. Sturz beidseitig −0°30\'. Reifendruck in Ordnung.',o:['Gesamtspur vorne zu groß','Nachlauf rechts kleiner als links','Fahrachswinkel zu groß','Reifendruck hinten zu hoch'],a:1,e:'Das Fahrzeug zieht zur Seite mit dem kleineren Nachlauf. Die Differenz von 0°50\' liegt deutlich über der üblichen Toleranz von 0°30\'.'},
+ {q:'Lenkrad steht bei Geradeausfahrt schief, das Auto fährt aber gerade.',d:'Vor zwei Wochen wurden die Spurstangenköpfe in einer anderen Werkstatt getauscht.',o:['Sturz rechts zu negativ','Spur ohne gerades Lenkrad eingestellt, Einzelspur ungleich verteilt','Spreizung zu klein','Stoßdämpfer defekt'],a:1,e:'Die Gesamtspur kann stimmen, wenn sie ungleich auf die Räder verteilt ist. Dann steht das Lenkrad schief. Lösung: Lenkrad gerade fixieren, Einzelspur gleichmäßig einstellen, Lenkwinkelsensor anlernen.'},
+ {q:'Beide Vorderreifen: Außenschultern abgefahren, Federgrat fühlbar.',o:['Zu viel Vorspur','Zu wenig Nachlauf','Luftdruck zu hoch','Spurdifferenzwinkel zu klein'],a:0,e:'Mit zu viel Vorspur werden die Reifen ständig quer über die Fahrbahn geschoben. Typisch ist Federgrat-Verschleiß an den Außenschultern.'},
+ {q:'Lenkung stellt nach Kurven kaum zurück, Geradeauslauf wirkt schwammig.',o:['Zu viel Vorspur','Zu wenig Nachlauf','Negativer Sturz','Negativer Lenkrollhalbmesser'],a:1,e:'Der Nachlauf erzeugt das Rückstellmoment. Ist er zu klein, fehlt der Hebelarm. Zusätzlich Lenkgetriebe und Gelenke auf Schwergängigkeit prüfen.'},
+ {q:'Innenschultern hinten stark abgefahren, Fahrzeug sportlich tiefergelegt.',o:['Positiver Sturz hinten','Zu negativer Sturz hinten','Nachlauf zu groß','Luftdruck zu niedrig'],a:1,e:'Beim Tieferlegen ändert sich die Lenkerlage, der Sturz wird negativer. Abhilfe: einstellbare Sturzkorrektur, falls zugelassen, und Spur nachstellen.'},
+ {q:'Fahrzeug fährt schräg („Hundegang“), Lenkrad schief.',d:'Hinterachse Einzelspur: links +0°28\', rechts −0°04\'.',o:['Fahrachswinkel durch ungleiche Einzelspur hinten','Nachlaufdifferenz vorn','Spreizung zu groß','Felgenschlag nicht kompensiert'],a:0,e:'Fahrachswinkel = (Einzelspur links − Einzelspur rechts) / 2 = +0°16\'. Die Hinterachse lenkt das Fahrzeug schräg, der Fahrer korrigiert mit dem Lenkrad.',p:1},
+ {q:'Reifen quietschen in engen Kurven, schuppiger Verschleiß nur am linken Vorderrad.',d:'Spurdifferenzwinkel bei 20° Einschlag: links 1°50\', rechts 0°20\'. Soll 1°40\' ±30\'.',o:['Sturz links zu positiv','Spurhebel rechts verbogen','Nachlauf zu klein','Spur insgesamt zu groß'],a:1,e:'Der Spurdifferenzwinkel ist nicht einstellbar. Weicht er einseitig ab, ist meist der Spurhebel oder die Spurstange auf dieser Seite verbogen. Bauteil ersetzen.',p:1},
+ {q:'Nach dem Montieren neuer Alufelgen reißt die Lenkung beim Bremsen.',d:'Die neuen Felgen haben ET 25 statt ET 45.',o:['Spurdifferenzwinkel verändert','Lenkrollhalbmesser deutlich positiver geworden','Nachlaufwinkel verändert','Sturz positiver geworden'],a:1,e:'Kleinere Einpresstiefe schiebt die Radmitte nach außen. Der Lenkrollhalbmesser wird positiver, Bremskraftunterschiede wirken stärker auf die Lenkung. Nur freigegebene Rad-Reifen-Kombinationen verwenden.',p:1},
+ {q:'Sturz und Spreizung links weichen ab.',d:'Links: Sturz −1°40\', Spreizung 11°50\'. Rechts: Sturz −0°30\', Spreizung 13°00\'.',o:['Querlenker links verschoben','Federbein oder Achsschenkel links verbogen','Nur Sturz links einstellen','Domlager rechts defekt'],a:1,e:'Eingeschlossener Winkel links 10°10\', rechts 12°30\'. Weil sich die Summe unterscheidet, ist das Bauteil selbst verbogen. Ein Einstellen des Sturzes würde den Schaden nur verdecken.',p:1}
+];
+$('#cases').innerHTML=DG.map(mcHTML).join('');
+bindMC($('#cases'),DG);
+
+/* ---------- Messprotokoll ---------- */
+const PR=[
+ ['HA','Sturz links','−1°20\' (±0°30\')','−1°25\'',1],
+ ['HA','Sturz rechts','−1°20\' (±0°30\')','−1°34\'',1],
+ ['HA','Einzelspur links','+0°10\' (±0°08\')','+0°30\'',0],
+ ['HA','Einzelspur rechts','+0°10\' (±0°08\')','−0°06\'',0],
+ ['HA','Gesamtspur','+0°20\' (±0°15\')','+0°24\'',1],
+ ['HA','Fahrachswinkel','0°00\' (±0°10\')','+0°18\'',0],
+ ['VA','Nachlauf links','+7°30\' (±0°30\')','+7°40\'',1],
+ ['VA','Nachlauf rechts','+7°30\' (±0°30\')','+7°15\'',1],
+ ['VA','Sturz links','−0°30\' (±0°30\')','−0°25\'',1],
+ ['VA','Sturz rechts','−0°30\' (±0°30\')','−0°20\'',1],
+ ['VA','Einzelspur links','+0°05\' (±0°05\')','+0°18\'',0],
+ ['VA','Einzelspur rechts','+0°05\' (±0°05\')','−0°02\'',0],
+ ['VA','Gesamtspur','+0°10\' (±0°10\')','+0°16\'',1]
+];
+const PA=PR.map(()=>null);
+const pRender=()=>{$('#ptab tbody').innerHTML=PR.map((r,i)=>`<tr data-r="${i}"><td class="ax">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td><div class="tg"><button data-v="1" aria-pressed="${PA[i]===1}">i. O.</button><button data-v="0" aria-pressed="${PA[i]===0}">n. i. O.</button></div></td></tr>`).join('');$('#pRes').textContent=''};
+pRender();
+$('#ptab').addEventListener('click',e=>{const b=e.target.closest('.tg button');if(!b)return;const i=+b.closest('tr').dataset.r;PA[i]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));b.closest('tr').classList.remove('r-ok','r-no')});
+$('#pChk').addEventListener('click',()=>{let ok=0,open=0;PR.forEach((r,i)=>{const tr=$(`#ptab tr[data-r="${i}"]`);tr.classList.remove('r-ok','r-no');if(PA[i]===null){open++;return}const c=PA[i]===r[4];if(c)ok++;tr.classList.add(c?'r-ok':'r-no')});$('#pRes').textContent=`${ok} von ${PR.length} richtig bewertet${open?`, ${open} noch offen`:''}. Grün = richtig, rot = falsch.`});
+$('#pRst').addEventListener('click',()=>{PA.fill(null);pRender()});
+const PQ=[
+ {cls:'case',q:'Warum steht das Lenkrad schief, obwohl die Gesamtspur vorn in Toleranz ist?',o:['Der Nachlauf rechts ist zu klein','Die Hinterachse erzeugt einen Fahrachswinkel von +0°18\'; vorn ist die Spur ungleich verteilt','Der Sturz hinten ist zu negativ','Die Gesamtspur hinten ist zu groß'],a:1,e:'Die verstellte Einzelspur hinten lenkt das Fahrzeug schräg. Der Fahrer gleicht mit dem Lenkrad aus, und vorn ist die Einzelspur zusätzlich ungleich verteilt. Beides zusammen ergibt das schiefe Lenkrad.'},
+ {cls:'case',q:'In welcher Reihenfolge korrigierst du?',o:['VA Einzelspur einstellen, fertig','HA Einzelspur einstellen, dann VA Einzelspur bei fixiertem, geradem Lenkrad, dann Lenkwinkelsensor anlernen','VA Sturz, dann VA Spur, dann HA Spur','Nur Lenkrad auf der Lenksäule versetzen'],a:1,e:'Erst die Hinterachse, weil sie die Fahrachse festlegt. Vorn genügt die Einzelspur, Nachlauf und Sturz sind in Ordnung. Vorher die Hinterachse auf Schäden durch den Bordsteinkontakt prüfen; ein verbogener Spurlenker wird ersetzt, nicht nachgestellt.'}
+];
+$('#pq').innerHTML=PQ.map(mcHTML).join('');
+bindMC($('#pq'),PQ);
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:'Was bedeutet positiver Sturz?',o:['Rad oben nach außen geneigt','Rad oben nach innen geneigt','Räder vorn zueinander gestellt','Lenkachse oben nach hinten geneigt'],a:0,e:'Positiv: oben nach außen. Pkw fahren meist mit leicht negativem Sturz.'},
+ {q:'Welcher Wert ist in der Regel nicht einstellbar?',o:['Einzelspur','Gesamtspur','Spreizung','Sturz an Exzentern'],a:2,e:'Die Spreizung ergibt sich aus der Bauteilgeometrie. Sie ist ein Kontrollwert für Verformungen.'},
+ {q:'Richtige Einstellreihenfolge an der Vorderachse?',o:['Spur, Sturz, Nachlauf','Sturz, Spur, Nachlauf','Nachlauf, Sturz, Spur','Spur, Nachlauf, Sturz'],a:2,e:'Jede Verstellung von Nachlauf oder Sturz kann die Spur verändern. Deshalb kommt die Spur zuletzt.'},
+ {q:'Sturz links +0°20\', rechts −0°30\'. Wohin zieht das Fahrzeug?',o:['Nach links','Nach rechts','Gar nicht','Nur beim Bremsen nach rechts'],a:0,e:'Es zieht zur Seite mit dem positiveren Sturz, hier also nach links.'},
+ {q:'Welche Aufgabe hat der Nachlauf?',o:['Er verringert den Rollwiderstand','Er erzeugt Rückstellmoment und Geradeauslauf','Er gleicht die Spurweite aus','Er verhindert Radieren in Kurven'],a:1,e:'Der Durchstoßpunkt liegt vor dem Aufstandspunkt, das Rad wird nachgezogen.'},
+ {q:'Was gehört vor jede Achsvermessung?',o:['Reifendruck prüfen und Spiel an Gelenken und Lagern prüfen','Lenkwinkelsensor anlernen','Spur auf 0 stellen','Stoßdämpfer ausbauen'],a:0,e:'Mit falschem Druck oder ausgeschlagenen Gelenken sind die Messwerte nicht reproduzierbar.'},
+ {q:'Wie wirkt die Spreizung beim Rangieren?',o:['Gar nicht, nur bei hoher Geschwindigkeit','Das Fahrzeug hebt sich beim Einlenken an und das Gewicht stellt zurück','Sie macht die Lenkung schwergängiger durch Reifenreibung','Sie verringert den Wendekreis'],a:1,e:'Die Rückstellung durch die Spreizung wirkt geschwindigkeitsunabhängig, der Nachlauf dagegen vor allem bei Fahrt.'},
+ {q:'Warum wird die Hinterachse vor der Vorderachse eingestellt?',o:['Weil sie leichter zugänglich ist','Weil die Fahrachse der Bezug für die Einzelspur vorn ist','Weil der Hersteller es aus Zeitgründen vorgibt','Weil die Hinterachse mehr Gewicht trägt'],a:1,e:'Ungleiche Spur hinten erzeugt einen Fahrachswinkel. Vorn wird darauf bezogen eingestellt, sonst steht das Lenkrad schief.'},
+ {q:'Was bedeutet ein negativer Lenkrollhalbmesser?',o:['Durchstoßpunkt der Lenkachse liegt außerhalb der Radaufstandsmitte','Durchstoßpunkt liegt innerhalb','Lenkachse ist nach vorn geneigt','Sturz ist negativ'],a:0,e:'Bei ungleichen Bremskräften lenkt das Rad dann stabilisierend gegen.',p:1},
+ {q:'Felgen mit kleinerer Einpresstiefe werden montiert. Was passiert mit dem Lenkrollhalbmesser?',o:['Er wird positiver','Er wird negativer','Er bleibt gleich','Er wird zu null'],a:0,e:'Die Radmitte wandert nach außen, weg vom Durchstoßpunkt der Lenkachse.',p:1},
+ {q:'Eingeschlossener Winkel links 10°10\', rechts 12°30\'. Diagnose?',o:['Querlenker verschoben','Federbein oder Achsschenkel verbogen','Messfehler durch Reifendruck','Nur Sturz nachstellen'],a:1,e:'Der eingeschlossene Winkel ist bauteilfest. Unterschiedliche Summen zeigen ein verbogenes Bauteil.',p:1},
+ {q:'Wann wird der Spurdifferenzwinkel üblicherweise gemessen?',o:['Bei Geradeausstellung','Bei 20° Einschlag des kurveninneren Rades','Bei vollem Lenkeinschlag','Nur während der Probefahrt'],a:1,e:'Bei 20° Einschlag des inneren Rades wird der Lenkwinkel des äußeren Rades abgelesen und die Differenz gebildet.',p:1},
+ {q:'Einzelspur HA links +0°20\', rechts −0°10\'. Fahrachswinkel?',o:['+0°30\'','+0°15\'','+0°05\'','0°00\''],a:1,e:'(+0°20\' − (−0°10\')) / 2 = +0°15\'.',p:1}
+];
+const qScore=()=>{const vis=[...document.querySelectorAll('#qs [data-q]')].filter(b=>b.offsetParent!==null);const ok=vis.filter(b=>b.dataset.done==='1').length;$('#qS').textContent=ok;$('#qN').textContent=vis.length;$('#qBar').style.width=(vis.length?ok/vis.length*100:0)+'%'};
+const qRender=()=>{$('#qs').innerHTML=Q.map((q,i)=>mcHTML(Object.assign({cls:'q'},q),i)).join('');qScore()};
+qRender();
+bindMC($('#qs'),Q,qScore);
+$('#qRst').addEventListener('click',qRender);
+
+/* ---------- Stufe ---------- */
+const setLvl=p=>{document.body.classList.toggle('pro',p);$('#lvB').setAttribute('aria-pressed',!p);$('#lvP').setAttribute('aria-pressed',p);if(!p){setS({dcam:0,dcas:0,det:0});F.r='ok';document.querySelectorAll('[id^="fR-"]').forEach(x=>x.setAttribute('aria-pressed',x.id==='fR-ok'))}else draw();fDraw();qScore();try{localStorage.setItem('fw-lvl',p?'pro':'basis')}catch(e){}};
+$('#lvB').addEventListener('click',()=>setLvl(false));
+$('#lvP').addEventListener('click',()=>setLvl(true));
+let st=false;try{st=localStorage.getItem('fw-lvl')==='pro'}catch(e){}
+setLvl(st);
+}
+</script>
+</body>
+</html>
